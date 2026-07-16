@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Snakes & Ladders</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-gradient"></div>
+  <div class="bg-orbs">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <!-- Setup Screen -->
+  <div id="setup-screen" class="screen active">
+    <div class="glass-card setup-card">
+      <div class="logo">
+        <span class="logo-icon">🎲</span>
+        <h1>Snakes &amp; Ladders</h1>
+        <p class="subtitle">Classic board game — roll the dice, climb ladders, dodge snakes!</p>
+      </div>
+
+      <div class="mode-selector">
+        <label class="mode-option">
+          <input type="radio" name="game-mode" value="pvp" checked>
+          <span class="mode-card">
+            <span class="mode-icon">👥</span>
+            <span class="mode-title">2 Players</span>
+            <span class="mode-desc">Play with a friend</span>
+          </span>
+        </label>
+        <label class="mode-option">
+          <input type="radio" name="game-mode" value="pve">
+          <span class="mode-card">
+            <span class="mode-icon">🤖</span>
+            <span class="mode-title">vs Computer</span>
+            <span class="mode-desc">Challenge the AI</span>
+          </span>
+        </label>
+      </div>
+
+      <div class="player-inputs">
+        <div class="input-group">
+          <label for="player1-name">Player 1</label>
+          <input type="text" id="player1-name" placeholder="Enter name" maxlength="12" value="Player 1">
+          <span class="token-preview p1">●</span>
+        </div>
+        <div class="input-group" id="player2-group">
+          <label for="player2-name">Player 2</label>
+          <input type="text" id="player2-name" placeholder="Enter name" maxlength="12" value="Player 2">
+          <span class="token-preview p2">●</span>
+        </div>
+      </div>
+
+      <div class="setup-actions">
+        <button id="btn-start" class="btn btn-primary btn-lg">
+          <span>Start Game</span>
+          <span class="btn-shine"></span>
+        </button>
+        <button id="btn-resume" class="btn btn-secondary btn-lg hidden">Resume Saved Game</button>
+      </div>
+
+      <div class="stats-preview glass-inner">
+        <h3>🏆 Statistics</h3>
+        <div class="stats-grid" id="stats-preview"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Screen -->
+  <div id="game-screen" class="screen">
+    <header class="game-header glass-card">
+      <div class="header-left">
+        <h2>Snakes &amp; Ladders</h2>
+        <span id="game-status" class="status-badge">Ready</span>
+      </div>
+      <div class="header-controls">
+        <button id="btn-dark-mode" class="btn btn-icon" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">🌙</button>
+        <button id="btn-settings" class="btn btn-icon" title="Settings" aria-label="Settings">⚙️</button>
+        <button id="btn-pause" class="btn btn-secondary btn-sm">⏸ Pause</button>
+        <button id="btn-undo" class="btn btn-secondary btn-sm" disabled>↩ Undo</button>
+        <button id="btn-restart" class="btn btn-secondary btn-sm">🔄 Restart</button>
+        <button id="btn-new-game" class="btn btn-secondary btn-sm">🆕 New Game</button>
+      </div>
+    </header>
+
+    <main class="game-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar glass-card">
+        <section class="panel current-turn-panel">
+          <h3>Current Turn</h3>
+          <div id="current-player-display" class="current-player">
+            <span class="turn-token p1">●</span>
+            <span id="current-player-name">Player 1</span>
+          </div>
+        </section>
+
+        <section class="panel dice-panel">
+          <h3>Dice</h3>
+          <div id="dice" class="dice" data-value="1" aria-live="polite">
+            <div class="dice-face">
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+            </div>
+          </div>
+          <button id="btn-roll" class="btn btn-primary btn-roll">
+            <span>Roll Dice</span>
+          </button>
+          <p id="dice-message" class="dice-message"></p>
+        </section>
+
+        <section class="panel scoreboard-panel">
+          <h3>Scoreboard</h3>
+          <div id="scoreboard"></div>
+          <div class="game-meta">
+            <div class="meta-item">
+              <span class="meta-label">Total Rolls</span>
+              <span id="total-rolls" class="meta-value">0</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel history-panel">
+          <h3>Move History</h3>
+          <ul id="move-history" class="move-history"></ul>
+        </section>
+      </aside>
+
+      <!-- Board -->
+      <div class="board-wrapper glass-card">
+        <div id="board" class="board" role="grid" aria-label="Snakes and Ladders board"></div>
+        <svg id="board-overlay" class="board-overlay" aria-hidden="true"></svg>
+        <div id="tokens-layer" class="tokens-layer"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Pause Overlay -->
+  <div id="pause-overlay" class="overlay hidden">
+    <div class="glass-card overlay-card">
+      <h2>⏸ Game Paused</h2>
+      <p>Take a break! Your progress is saved automatically.</p>
+      <button id="btn-resume-game" class="btn btn-primary btn-lg">Resume</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="overlay hidden">
+    <div class="glass-card overlay-card settings-card">
+      <div class="modal-header">
+        <h2>⚙️ Settings</h2>
+        <button id="btn-close-settings" class="btn btn-icon btn-close" aria-label="Close">✕</button>
+      </div>
+      <div class="settings-list">
+        <label class="setting-item">
+          <span>Sound Effects</span>
+          <input type="checkbox" id="setting-sound" checked>
+          <span class="toggle"></span>
+        </label>
+        <label class="setting-item">
+          <span>Dark Mode</span>
+          <input type="checkbox" id="setting-dark">
+          <span class="toggle"></span>
+        </label>
+      </div>
+      <button id="btn-clear-save" class="btn btn-secondary">Clear Saved Game</button>
+    </div>
+  </div>
+
+  <!-- Winner Modal -->
+  <div id="winner-modal" class="overlay hidden">
+    <div class="glass-card overlay-card winner-card">
+      <div class="winner-crown">👑</div>
+      <h2 id="winner-title">Winner!</h2>
+      <p id="winner-message"></p>
+      <div class="winner-stats" id="winner-stats"></div>
+      <div class="winner-actions">
+        <button id="btn-play-again" class="btn btn-primary btn-lg">Play Again</button>
+        <button id="btn-winner-new" class="btn btn-secondary">New Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message Toast -->
+  <div id="toast" class="toast hidden" role="alert"></div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <script src="script.js"></script>
+</body>
+</html>
